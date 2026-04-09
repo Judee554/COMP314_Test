@@ -95,7 +95,7 @@ server {
 }
 EOF
 
-                    sudo ln -sf "$NGINX_CONF" /etc/nginx/sites-enabled/comp314_test
+                    sudo ln -sf "$NGINX_CONF" /etc/nginx/sites-available/comp314_test
                     sudo rm -f /etc/nginx/sites-enabled/default
 
                     sudo nginx -t
