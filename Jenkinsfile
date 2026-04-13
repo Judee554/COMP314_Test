@@ -28,7 +28,11 @@ pipeline {
                 sh '''
                     set -e
                     echo "Checking required project files..."
+
                     test -f index.html
+                    test -f sgustyle.css
+                    test -f sguscript.js
+
                     echo "Required files found."
                     ls -la
                 '''
@@ -62,11 +66,9 @@ pipeline {
 
                     rm -rf "$WEB_ROOT"/*
                     cp index.html "$WEB_ROOT"/
+                    cp sgustyle.css "$WEB_ROOT"/
+                    cp sguscript.js "$WEB_ROOT"/
 
-                    [ -f style.css ] && cp style.css "$WEB_ROOT"/ || true
-                    [ -f script.js ] && cp script.js "$WEB_ROOT"/ || true
-                    [ -f sgustyle.css ] && cp sgustyle.css "$WEB_ROOT"/ || true
-                    [ -f sguscript.js ] && cp sguscript.js "$WEB_ROOT"/ || true
                     [ -f grenada.jpeg ] && cp grenada.jpeg "$WEB_ROOT"/ || true
                     [ -f grenada-updated.jpeg ] && cp grenada-updated.jpeg "$WEB_ROOT"/ || true
 
@@ -80,8 +82,7 @@ pipeline {
             steps {
                 sh '''
                     set -e
-
-                    sudo bash -c "cat > $NGINX_CONF" <<EOF
+                    sudo tee "$NGINX_CONF" > /dev/null <<EOF
 server {
     listen 80;
     server_name _;
@@ -90,12 +91,12 @@ server {
     index index.html;
 
     location / {
-        try_files \$uri \$uri/ =404;
+        try_files \\$uri \\$uri/ =404;
     }
 }
 EOF
 
-                    sudo ln -sf "$NGINX_CONF" /etc/nginx/sites-available/comp314_test
+                    sudo ln -sf "$NGINX_CONF" /etc/nginx/sites-enabled/jenkinstest
                     sudo rm -f /etc/nginx/sites-enabled/default
 
                     sudo nginx -t
